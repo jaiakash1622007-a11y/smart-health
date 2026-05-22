@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Health & Water-Borne Disease Alert System</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body{
+    background:#f2f6f9;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header{
+    width:100%;
+    background:#0b6e4f;
+    color:white;
+    padding:20px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* LOGIN PAGE */
+.login-container{
+    width:100%;
+    max-width:400px;
+    background:white;
+    margin:60px auto;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+.login-container h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#0b6e4f;
+}
+
+.input-box{
+    margin-bottom:20px;
+}
+
+.input-box label{
+    font-weight:bold;
+    font-size: 14px;
+    color: #444;
+}
+
+.input-box input{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    font-size: 15px;
+}
+
+.error-msg{
+    color: #d9534f;
+    font-size: 14px;
+    margin-bottom: 15px;
+    text-align: center;
+    display: none;
+}
+
+.btn{
+    width:100%;
+    padding:12px;
+    background:#0b6e4f;
+    color:white;
+    border:none;
+    border-radius:5px;
+    font-size:18px;
+    cursor:pointer;
+    transition: background 0.2s ease;
+}
+
+.btn:hover{
+    background:#09543d;
+}
+
+/* DASHBOARD */
+.dashboard{
+    width:95%;
+    max-width: 1200px;
+    margin:30px auto;
+    display: none;
+    flex: 1;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.dashboard-title{
+    color:#0b6e4f;
+    font-size:28px;
+    font-weight: bold;
+}
+
+.logout-btn {
+    padding: 8px 16px;
+    background: #d9534f;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.card-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+    align-items: start;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+
+.card h3{
+    color:#0b6e4f;
+    margin-bottom:15px;
+    border-bottom: 2px solid #f2f6f9;
+    padding-bottom: 8px;
+}
+
+.data-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 16px;
+    border-bottom: 1px dashed #eee;
+}
+
+.data-row:last-child {
+    border-none;
+}
+
+.count-badge {
+    background: #eef7f4;
+    color: #0b6e4f;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+/* TABLE */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:5px;
+}
+
+th{
+    background:#0b6e4f;
+    color:white;
+    padding:10px;
+    font-size: 14px;
+}
+
+td{
+    padding:10px;
+    text-align:center;
+    font-size: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.status-safe {
+    color: #2b7a1a;
+    font-weight: bold;
+    background: #e6f4ea;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.status-unsafe {
+    color: #b0120a;
+    font-weight: bold;
+    background: #fce8e6;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+/* ACTIONS */
+.action-panel {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.action-input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.action-btn {
+    padding: 8px 12px;
+    background: #0b6e4f;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* ALERT */
+.alert{
+    background:#d9534f;
+    color:white;
+    padding:15px;
+    border-radius:8px;
+    margin-top:10px;
+    font-weight:bold;
+    line-height: 1.4;
+    box-shadow: 0 2px 5px rgba(217,83,79,0.3);
+}
+
+.footer{
+    text-align:center;
+    padding:20px;
+    margin-top:auto;
+    background:#0b6e4f;
+    color:white;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+    .header { font-size: 18px; padding: 15px; }
+    .login-container { width: 90%; margin: 30px auto; padding: 20px; }
+    .dashboard-header { flex-direction: column; align-items: flex-start; }
+    .card-container { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header" id="mainHeader">
+    SMART HEALTH & WATER-BORNE DISEASE ALERT SYSTEM FOR RURAL NW INDIA
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="login-container" id="loginPage">
+    <h2>Admin Login</h2>
+    <div class="error-msg" id="loginError">Invalid Username or Password!</div>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="input-box">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter 'admin'" required>
+        </div>
+        <div class="input-box">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter 'password'" required>
+        </div>
+        <button type="submit" class="btn">Login</button>
+    </form>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboardPage">
+    <div class="dashboard-header">
+        <div class="dashboard-title">Admin Dashboard</div>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+    </div>
+
+    <div class="card-container">
+        <!-- WATER QUALITY -->
+        <div class="card">
+            <h3>Water Quality</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Village</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="waterTableBody">
+                        <!-- Dynamic Rows Injection -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="action-panel">
+                <input type="text" id="newVillage" class="action-input" placeholder="Village Name">
+                <button class="action-btn" onclick="addVillage()">Add</button>
+            </div>
+        </div>
+
+        <!-- DISEASE REPORTS -->
+        <div class="card">
+            <h3>Disease Reports</h3>
+            <div class="data-row">
+                <span>Cholera Cases</span>
+                <span class="count-badge" id="choleraCount">12</span>
+            </div>
+            <div class="data-row">
+                <span>Typhoid Cases</span>
+                <span class="count-badge" id="typhoidCount">8</span>
+            </div>
+            <div class="data-row">
+                <span>Diarrhea Cases</span>
+                <span class="count-badge" id="diarrheaCount">20</span>
+            </div>
+            <div class="action-panel">
+                <button class="action-btn" style="flex:1;" onclick="incrementCase('cholera')">+ Cholera</button>
+                <button class="action-btn" style="flex:1;" onclick="incrementCase('typhoid')">+ Typhoid</button>
+                <button class="action-btn" style="flex:1;" onclick="incrementCase('diarrhea')">+ Diarrhea</button>
+            </div>
+        </div>
+
+        <!-- VILLAGES MONITORED -->
+        <div class="card">
+            <h3>Villages Monitored</h3>
+            <div class="data-row">
+                <span>Total Villages</span>
+                <span id="totalVillages">35</span>
+            </div>
+            <div class="data-row">
+                <span>Active Monitoring</span>
+                <span id="activeMonitoring">30</span>
+            </div>
+            <div class="data-row">
+                <span>High Risk Areas</span>
+                <span id="highRiskAreas" style="color:#d9534f; font-weight:bold;">5</span>
+            </div>
+        </div>
+
+        <!-- EMERGENCY ALERT -->
+        <div class="card">
+            <h3>Emergency Alerts</h3>
+            <div id="alertContainer">
+                <!-- Dynamic Alerts Injection -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 Smart Rural Health Monitoring System
+</div>
+
+<script>
+// Mock Database State
+const state = {
+    villages: [
+        { name: "Village A", status: "Safe" },
+        { name: "Village B", status: "Contaminated" },
+        { name: "Village C", status: "Safe" }
+    ],
+    cases: {
+        cholera: 12,
+        typhoid: 8,
+        diarrhea: 20
+    },
+    metrics: {
+        total: 35,
+        active: 30,
+        highRisk: 5
+    }
+};
+
+// Login Handler
+function handleLogin(event) {
+    event.preventDefault();
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
+    const errorDiv = document.getElementById('loginError');
+
+    // Basic hardcoded check (User: admin / Pass: password)
+    if (user === 'admin' && pass === 'password') {
+        errorDiv.style.display = 'none';
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('dashboardPage').style.display = 'flex';
+        renderDashboard();
+    } else {
+        errorDiv.style.display = 'block';
+    }
+}
+
+// Logout Handler
+function handleLogout() {
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('loginPage').style.display = 'block';
+    document.getElementById('dashboardPage').style.display = 'none';
+}
+
+// Render Dashboard UI components
+function renderDashboard() {
+    // 1. Render Table
+    const tbody = document.getElementById('waterTableBody');
+    tbody.innerHTML = '';
+    state.villages.forEach((v, index) => {
+        const row = document.createElement('tr');
+        const statusClass = v.status === 'Safe' ? 'status-safe' : 'status-unsafe';
+        
+        row.innerHTML = `
+            <td>${v.name}</td>
+            <td>
+                <span class="${statusClass}" style="cursor:pointer;" onclick="toggleStatus(${index})">
+                    ${v.status}
+                </span>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    // 2. Render Case Counter Badges
+    document.getElementById('choleraCount').innerText = state.cases.cholera;
+    document.getElementById('typhoidCount').innerText = state.cases.typhoid;
+    document.getElementById('diarrheaCount').innerText = state.cases.diarrhea;
+
+    // 3. Render Metrics
+    document.getElementById('totalVillages').innerText = state.metrics.total;
+    document.getElementById('activeMonitoring').innerText = state.metrics.active;
+    document.getElementById('highRiskAreas').innerText = state.metrics.highRisk;
+
+    // 4. Render Dynamic Alerts
+    renderAlerts();
+}
+
+// Toggle status between Safe and Contaminated
+function toggleStatus(index) {
+    const currentStatus = state.villages[index].status;
+    state.villages[index].status = currentStatus === 'Safe' ? 'Contaminated' : 'Safe';
+    
+    // Dynamically adjust high risk counters based on changes
+    if(state.villages[index].status === 'Contaminated') {
+        state.metrics.highRisk++;
+    } else {
+        state.metrics.highRisk--;
+    }
+    renderDashboard();
+}
+
+// Add a new village field dynamically
+function addVillage() {
+    const input = document.getElementById('newVillage');
+    const name = input.value.trim();
+    if (name) {
+        state.villages.push({ name: name, status: 'Safe' });
+        state.metrics.total++;
+        state.metrics.active++;
+        input.value = '';
+        renderDashboard();
+    }
+}
+
+// Increment Case Counters
+function incrementCase(type) {
+    if(state.cases[type] !== undefined) {
+        state.cases[type]++;
+        renderDashboard();
+    }
+}
+
+// Render emergency warnings based on contamination state
+function renderAlerts() {
+    const alertContainer = document.getElementById('alertContainer');
+    alertContainer.innerHTML = '';
+    
+    const contaminatedVillages = state.villages
+        .filter(v => v.status === 'Contaminated')
+        .map(v => v.name);
+
+    if (contaminatedVillages.length > 0) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert';
+        alertDiv.innerHTML = `⚠️ Unsafe water detected in: ${contaminatedVillages.join(', ')}.<br>Immediate deployment required!`;
+        alertContainer.appendChild(alertDiv);
+    } else {
+        alertContainer.innerHTML = '<div style="color:#2b7a1a; font-weight:bold; text-align:center; padding:10px;">✅ All areas clear. No active alerts.</div>';
+    }
+}
+</script>
+</body>
+</html>
